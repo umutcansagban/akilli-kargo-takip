@@ -19,6 +19,9 @@ def create_app(test_config=None):
     with app.app_context():
         db.init_db()
 
+    from app import auth
+    app.register_blueprint(auth.bp)
+
     @app.route("/")
     def index():
         return {
