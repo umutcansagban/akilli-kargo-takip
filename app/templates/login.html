@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Giriş Yap · Akıllı Kargo Takip{% endblock %}
+
+{% block content %}
+<div class="card auth-card">
+    <h1>Giriş Yap</h1>
+    <p class="muted">Gönderilerinizi yönetmek için hesabınıza giriş yapın.</p>
+
+    <form method="post">
+        <div class="form-group">
+            <label for="username">Kullanıcı Adı</label>
+            <input type="text" id="username" name="username" value="{{ username or '' }}"
+                   autocomplete="username" required autofocus>
+        </div>
+        <div class="form-group">
+            <label for="password">Şifre</label>
+            <input type="password" id="password" name="password"
+                   autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn btn-block">Giriş Yap</button>
+    </form>
+
+    <div class="demo-accounts muted">
+        <strong>Deneme hesapları</strong>
+        <ul>
+            <li>Yönetici: <code>admin</code> / <code>admin123</code></li>
+            <li>Kurye: <code>kurye1</code> / <code>kurye123</code></li>
+            <li>Müşteri: <code>musteri1</code> / <code>musteri123</code></li>
+        </ul>
+    </div>
+</div>
+{% endblock %}
