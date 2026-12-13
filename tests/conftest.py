@@ -3,10 +3,10 @@ from app import create_app
 
 
 @pytest.fixture
-def app():
+def app(tmp_path):
     app = create_app({
         "TESTING": True,
-        "DATABASE": ":memory:",
+        "DATABASE": str(tmp_path / "test.db"),
     })
     yield app
 
