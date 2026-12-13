@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% set status_classes = {
+    "Hazırlanıyor": "hazirlaniyor",
+    "Dağıtımda": "dagitimda",
+    "Teslim Edildi": "teslim-edildi",
+    "İptal Edildi": "iptal-edildi",
+} %}
+
+{% block content %}
+<section class="card hero">
+    <h1>Kargonuz nerede?</h1>
+    <p class="muted">Takip numaranızı girerek gönderinizin durumunu ve son konumunu öğrenin.</p>
+    <form class="track-form" action="/track" method="get">
+        <input type="text" name="tracking_no" placeholder="Örn. TRK-2026-4821"
+               aria-label="Takip numarası" required>
+        <button type="submit" class="btn">Sorgula</button>
+    </form>
+</section>
+
+{% if g.user %}
+<section class="card">
+    <h2>Gönderiler</h2>
+    {% if shipments %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Takip No</th>
+                        <th>Alıcı</th>
+                        <th>Durum</th>
+                        <th>Ücret</th>
+                        <th>Tarih</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for shipment in shipments %}
+                        <tr>
+                            <td>{{ shipment['tracking_no'] }}</td>
+                            <td>{{ shipment['receiver_name'] }}</td>
+                            <td>
+                                <span class="status status-{{ status_classes.get(shipment['status'], 'iptal-edildi') }}">
+                                    {{ shipment['status'] }}
+                                </span>
+                            </td>
+                            <td>{{ '%.2f'|format(shipment['price']) }} TL</td>
+                            <td>{{ shipment['created_at'] }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="muted">Henüz görüntülenecek gönderi yok.</p>
+    {% endif %}
+</section>
+{% endif %}
+{% endblock %}
