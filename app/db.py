@@ -2,6 +2,7 @@ import sqlite3
 
 import click
 from flask import current_app, g
+from werkzeug.security import generate_password_hash
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
@@ -30,7 +31,22 @@ CREATE TABLE IF NOT EXISTS shipments (
         CHECK (status IN ('Hazırlanıyor', 'Dağıtımda', 'Teslim Edildi', 'İptal Edildi')),
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS tariff (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    base_fee REAL NOT NULL,
+    per_kg REAL NOT NULL,
+    per_km REAL NOT NULL
+);
 """
+
+DEFAULT_USERS = [
+    ("admin", "admin123", "admin"),
+    ("kurye1", "kurye123", "courier"),
+    ("musteri1", "musteri123", "customer"),
+]
+
+DEFAULT_TARIFF = (50.0, 15.0, 2.5)
 
 
 def get_db():
@@ -50,7 +66,28 @@ def close_db(e=None):
 def init_db():
     db = get_db()
     db.executescript(SCHEMA)
+    seed_db(db)
     db.commit()
+
+
+def seed_db(db):
+    branch = (current_app.config["BRANCH_LAT"], current_app.config["BRANCH_LNG"])
+    for username, password, role in DEFAULT_USERS:
+        exists = db.execute(
+            "SELECT 1 FROM users WHERE username = ?", (username,)
+        ).fetchone()
+        if exists:
+            continue
+        lat, lng = branch if role == "courier" else (None, None)
+        db.execute(
+            "INSERT INTO users (username, password_hash, role, current_lat, current_lng)"
+            " VALUES (?, ?, ?, ?, ?)",
+            (username, generate_password_hash(password), role, lat, lng),
+        )
+    db.execute(
+        "INSERT OR IGNORE INTO tariff (id, base_fee, per_kg, per_km) VALUES (1, ?, ?, ?)",
+        DEFAULT_TARIFF,
+    )
 
 
 @click.command("init-db")
