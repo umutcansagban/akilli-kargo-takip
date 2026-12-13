@@ -1,5 +1,7 @@
+import functools
+
 from flask import (
-    Blueprint, flash, g, redirect, render_template, request, session, url_for
+    Blueprint, abort, flash, g, redirect, render_template, request, session, url_for
 )
 from werkzeug.security import check_password_hash
 
@@ -54,3 +56,28 @@ def logout():
     session.clear()
     flash("Çıkış yapıldı.", "info")
     return redirect(url_for("index"))
+
+
+def login_required(view):
+    @functools.wraps(view)
+    def wrapped_view(**kwargs):
+        if g.user is None:
+            return redirect(url_for("auth.login", next=request.path))
+        return view(**kwargs)
+
+    return wrapped_view
+
+
+def role_required(*roles):
+    def decorator(view):
+        @functools.wraps(view)
+        def wrapped_view(**kwargs):
+            if g.user is None:
+                return redirect(url_for("auth.login", next=request.path))
+            if g.user["role"] not in roles:
+                abort(403)
+            return view(**kwargs)
+
+        return wrapped_view
+
+    return decorator
