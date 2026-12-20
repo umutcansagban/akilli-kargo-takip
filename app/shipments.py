@@ -1,5 +1,6 @@
 from flask import (
-    Blueprint, abort, current_app, flash, g, redirect, render_template, request, url_for
+    Blueprint, abort, current_app, flash, g, jsonify, redirect, render_template, request,
+    url_for,
 )
 
 from app import services
@@ -191,3 +192,110 @@ def assign(shipment_id):
         flash(f"{shipment['tracking_no']} gönderisi {courier['username']} kuryesine atandı.",
               "success")
     return redirect(url_for("index"))
+
+
+def _json_error(message, status=400):
+    return jsonify({"error": message}), status
+
+
+@bp.route("/api/quote")
+@role_required("customer")
+def quote():
+    lat = request.args.get("lat", type=float)
+    lng = request.args.get("lng", type=float)
+    weight_kg = request.args.get("weight", type=float)
+    if lat is None or lng is None or weight_kg is None:
+        return _json_error("lat, lng ve weight parametreleri zorunludur.")
+    try:
+        distance_km, price = services.quote(get_db(), lat, lng, weight_kg)
+    except ValueError as exc:
+        return _json_error(str(exc))
+    return jsonify({"distance_km": distance_km, "price": price})
+
+
+@bp.route("/api/track/<tracking_no>")
+def track_api(tracking_no):
+    shipment = get_db().execute(
+        SHIPMENT_WITH_COURIER + " WHERE s.tracking_no = ?", (tracking_no.upper(),)
+    ).fetchone()
+    if shipment is None:
+        return _json_error("Gönderi bulunamadı.", 404)
+    return jsonify({
+        "tracking_no": shipment["tracking_no"],
+        "status": shipment["status"],
+        "location": last_location(shipment),
+    })
+
+
+@bp.route("/api/shipments/<int:shipment_id>/live")
+@role_required("customer", "courier", "admin")
+def live_api(shipment_id):
+    shipment = get_shipment(shipment_id)
+    user = g.user
+    if (user["role"] == "customer" and shipment["customer_id"] != user["id"]) or \
+            (user["role"] == "courier" and shipment["courier_id"] != user["id"]):
+        abort(403)
+
+    courier = None
+    if shipment["courier_id"] is not None and shipment["courier_lat"] is not None:
+        courier = {
+            "name": shipment["courier_name"],
+            "lat": shipment["courier_lat"],
+            "lng": shipment["courier_lng"],
+        }
+    return jsonify({
+        "tracking_no": shipment["tracking_no"],
+        "status": shipment["status"],
+        "branch": {
+            "lat": current_app.config["BRANCH_LAT"],
+            "lng": current_app.config["BRANCH_LNG"],
+        },
+        "destination": {"lat": shipment["dest_lat"], "lng": shipment["dest_lng"]},
+        "courier": courier,
+    })
+
+
+@bp.route("/api/courier/location", methods=("POST",))
+@role_required("courier")
+def update_location():
+    payload = request.get_json(silent=True) or {}
+    try:
+        lat = float(payload.get("lat"))
+        lng = float(payload.get("lng"))
+    except (TypeError, ValueError):
+        return _json_error("lat ve lng sayısal olmalıdır.")
+    if not services.is_valid_coordinate(lat, lng):
+        return _json_error("Geçersiz konum.")
+
+    db = get_db()
+    db.execute(
+        "UPDATE users SET current_lat = ?, current_lng = ? WHERE id = ?",
+        (lat, lng, g.user["id"]),
+    )
+    db.commit()
+    return jsonify({"lat": lat, "lng": lng})
+
+
+@bp.route("/api/courier/route")
+@role_required("courier")
+def courier_route():
+    db = get_db()
+    courier = db.execute(
+        "SELECT current_lat, current_lng FROM users WHERE id = ?", (g.user["id"],)
+    ).fetchone()
+    start_lat = courier["current_lat"]
+    start_lng = courier["current_lng"]
+    if start_lat is None or start_lng is None:
+        start_lat = current_app.config["BRANCH_LAT"]
+        start_lng = current_app.config["BRANCH_LNG"]
+
+    stops = db.execute(
+        "SELECT id, tracking_no, receiver_name, delivery_address, dest_lat, dest_lng"
+        " FROM shipments WHERE courier_id = ? AND status = ?",
+        (g.user["id"], services.STATUS_IN_TRANSIT),
+    ).fetchall()
+    route = services.order_route(start_lat, start_lng, stops)
+    return jsonify({
+        "start": {"lat": start_lat, "lng": start_lng},
+        "stops": [dict(stop) for stop in route],
+    })
