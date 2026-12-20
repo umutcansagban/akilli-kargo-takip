@@ -62,6 +62,54 @@
         map.fitBounds(L.latLngBounds([branch, saved]), {padding: [40, 40]});
     }
 
+    const weightInput = document.getElementById("weight_kg");
+    const quoteBox = document.getElementById("quote");
+    const distanceEl = document.getElementById("quote-distance");
+    const priceEl = document.getElementById("quote-price");
+    const errorEl = document.getElementById("quote-error");
+    let quoteTimer = null;
+
+    function showQuote(distance, price, error) {
+        distanceEl.textContent = distance;
+        priceEl.textContent = price;
+        errorEl.textContent = error || "";
+        errorEl.hidden = !error;
+    }
+
+    async function updateQuote() {
+        const weight = parseFloat(weightInput.value);
+        if (!latInput.value || !lngInput.value || !(weight > 0)) {
+            showQuote("-", "-");
+            return;
+        }
+
+        const params = new URLSearchParams({
+            lat: latInput.value,
+            lng: lngInput.value,
+            weight: weight
+        });
+        try {
+            const response = await fetch(quoteBox.dataset.url + "?" + params.toString());
+            const data = await response.json();
+            if (!response.ok) {
+                showQuote("-", "-", data.error);
+                return;
+            }
+            showQuote(data.distance_km.toFixed(2) + " km", data.price.toFixed(2) + " TL");
+        } catch (err) {
+            showQuote("-", "-", "Ücret hesaplanamadı, lütfen tekrar deneyin.");
+        }
+    }
+
+    function scheduleQuote() {
+        clearTimeout(quoteTimer);
+        quoteTimer = setTimeout(updateQuote, 300);
+    }
+
+    weightInput.addEventListener("input", scheduleQuote);
+    mapEl.addEventListener("destinationchange", scheduleQuote);
+    scheduleQuote();
+
     form.addEventListener("submit", function (event) {
         if (!latInput.value || !lngInput.value) {
             event.preventDefault();

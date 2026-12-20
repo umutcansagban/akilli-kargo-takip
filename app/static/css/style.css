@@ -290,6 +290,25 @@ th {
     border-radius: var(--radius);
 }
 
+.quote-box {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 16px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+}
+
+.quote-error {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--error);
+    font-size: 0.9rem;
+}
+
 footer {
     text-align: center;
     color: var(--muted);
