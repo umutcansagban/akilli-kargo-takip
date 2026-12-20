@@ -1,5 +1,5 @@
 import os
-from flask import Flask, render_template
+from flask import Flask, g, render_template
 
 
 def create_app(test_config=None):
@@ -22,8 +22,12 @@ def create_app(test_config=None):
     from app import auth
     app.register_blueprint(auth.bp)
 
+    from app import shipments
+    app.register_blueprint(shipments.bp)
+
     @app.route("/")
     def index():
-        return render_template("index.html")
+        items = shipments.list_shipments_for(g.user) if g.user else []
+        return render_template("index.html", shipments=items)
 
     return app

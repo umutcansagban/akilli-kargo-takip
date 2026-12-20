@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}{{ shipment['tracking_no'] }} · Akıllı Kargo Takip{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h1>{{ shipment['tracking_no'] }}</h1>
+    <p>
+        Durum: <strong>{{ shipment['status'] }}</strong>
+    </p>
+    <p class="muted">Oluşturulma: {{ shipment['created_at'] }}</p>
+    {% if location %}
+        <p>
+            Son konum ({{ location['label'] }}):
+            {{ '%.5f'|format(location['lat']) }}, {{ '%.5f'|format(location['lng']) }}
+        </p>
+    {% else %}
+        <p class="muted">Bu gönderi iptal edildi.</p>
+    {% endif %}
+</section>
+{% endblock %}
