@@ -151,7 +151,8 @@ label {
 
 input[type="text"],
 input[type="password"],
-input[type="number"] {
+input[type="number"],
+textarea {
     width: 100%;
     padding: 10px 12px;
     border: 1px solid var(--border);
@@ -159,7 +160,13 @@ input[type="number"] {
     font-size: 1rem;
 }
 
-input:focus {
+textarea {
+    font-family: inherit;
+    resize: vertical;
+}
+
+input:focus,
+textarea:focus {
     outline: 2px solid #93c5fd;
     border-color: var(--primary);
 }
@@ -269,11 +276,54 @@ th {
     color: #4b5563;
 }
 
+/* Kargo oluşturma */
+.create-layout {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 20px;
+    align-items: start;
+}
+
+.map {
+    height: 460px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.quote-box {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 16px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+}
+
+.quote-error {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--error);
+    font-size: 0.9rem;
+}
+
 footer {
     text-align: center;
     color: var(--muted);
     font-size: 0.85rem;
     padding: 20px 0 30px;
+}
+
+@media (max-width: 800px) {
+    .create-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .map {
+        height: 320px;
+    }
 }
 
 @media (max-width: 600px) {

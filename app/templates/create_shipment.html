@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Kargo Oluştur · Akıllı Kargo Takip{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h1>Yeni Gönderi</h1>
+    <p class="muted">Teslimat noktasını haritaya tıklayarak seçin, ardından gönderi bilgilerini doldurun.</p>
+
+    <div class="create-layout">
+        <div id="map" class="map"
+             data-branch-lat="{{ config['BRANCH_LAT'] }}"
+             data-branch-lng="{{ config['BRANCH_LNG'] }}"></div>
+
+        <form method="post" id="create-form" class="create-form">
+            <div class="form-group">
+                <label for="sender_name">Gönderici Adı</label>
+                <input type="text" id="sender_name" name="sender_name"
+                       value="{{ form.get('sender_name', '') }}" required>
+            </div>
+            <div class="form-group">
+                <label for="receiver_name">Alıcı Adı</label>
+                <input type="text" id="receiver_name" name="receiver_name"
+                       value="{{ form.get('receiver_name', '') }}" required>
+            </div>
+            <div class="form-group">
+                <label for="delivery_address">Teslimat Adresi</label>
+                <textarea id="delivery_address" name="delivery_address" rows="3"
+                          required>{{ form.get('delivery_address', '') }}</textarea>
+            </div>
+            <div class="form-group">
+                <label for="weight_kg">Ağırlık (kg)</label>
+                <input type="number" id="weight_kg" name="weight_kg" step="0.1" min="0.1" max="100"
+                       value="{{ form.get('weight_kg', '') }}" required>
+            </div>
+
+            <input type="hidden" id="dest_lat" name="dest_lat" value="{{ form.get('dest_lat', '') }}">
+            <input type="hidden" id="dest_lng" name="dest_lng" value="{{ form.get('dest_lng', '') }}">
+
+            <div id="quote" class="quote-box" data-url="{{ url_for('shipments.quote') }}">
+                <div><span class="muted">Mesafe</span> <strong id="quote-distance">-</strong></div>
+                <div><span class="muted">Tahmini ücret</span> <strong id="quote-price">-</strong></div>
+                <p id="quote-error" class="quote-error" hidden></p>
+            </div>
+
+            <button type="submit" class="btn btn-block">Gönderiyi Oluştur</button>
+        </form>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/create_map.js') }}"></script>
+{% endblock %}
