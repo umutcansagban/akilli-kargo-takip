@@ -336,6 +336,10 @@ th {
     font-size: 1.6rem;
 }
 
+.form-card {
+    max-width: 520px;
+}
+
 .inline-form {
     display: flex;
     gap: 6px;
