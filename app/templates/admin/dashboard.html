@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Yönetim Paneli · Akıllı Kargo Takip{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h1>Yönetim Paneli</h1>
+    <div class="admin-links">
+        <a href="{{ url_for('admin.dashboard') }}">Gönderiler</a>
+    </div>
+
+    <div class="stats">
+        {% for status, total in counts.items() %}
+            <div class="stat">
+                <span class="muted">{{ status }}</span>
+                <strong>{{ total }}</strong>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="card">
+    <h2>Tüm Gönderiler</h2>
+    {% if shipments %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Takip No</th>
+                        <th>Müşteri</th>
+                        <th>Alıcı</th>
+                        <th>Durum</th>
+                        <th>Ücret</th>
+                        <th>Kurye</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for shipment in shipments %}
+                        <tr>
+                            <td>{{ shipment['tracking_no'] }}</td>
+                            <td>{{ shipment['customer_name'] }}</td>
+                            <td>{{ shipment['receiver_name'] }}</td>
+                            <td>{{ shipment['status'] }}</td>
+                            <td>{{ '%.2f'|format(shipment['price']) }} TL</td>
+                            <td>
+                                {% if shipment['status'] == 'Hazırlanıyor' %}
+                                    <form class="inline-form" method="post"
+                                          action="{{ url_for('shipments.assign', shipment_id=shipment['id']) }}">
+                                        <select name="courier_id" aria-label="Kurye" required>
+                                            <option value="">Kurye seçin</option>
+                                            {% for courier in couriers %}
+                                                <option value="{{ courier['id'] }}"
+                                                    {% if courier['id'] == shipment['courier_id'] %}selected{% endif %}>
+                                                    {{ courier['username'] }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                        <button type="submit" class="btn btn-small">Ata</button>
+                                    </form>
+                                {% else %}
+                                    {{ shipment['courier_name'] or '-' }}
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="muted">Henüz gönderi yok.</p>
+    {% endif %}
+</section>
+{% endblock %}

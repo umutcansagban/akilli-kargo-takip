@@ -191,7 +191,7 @@ def assign(shipment_id):
         db.commit()
         flash(f"{shipment['tracking_no']} gönderisi {courier['username']} kuryesine atandı.",
               "success")
-    return redirect(url_for("index"))
+    return redirect(url_for("admin.dashboard"))
 
 
 def _json_error(message, status=400):
