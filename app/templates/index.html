@@ -20,7 +20,16 @@
 
 {% if g.user %}
 <section class="card">
-    <h2>Gönderiler</h2>
+    <div class="section-header">
+        <h2>Gönderiler</h2>
+        {% if g.user['role'] == 'customer' %}
+            <a class="btn btn-small" href="{{ url_for('shipments.create') }}">Yeni Gönderi</a>
+        {% elif g.user['role'] == 'courier' %}
+            <a class="btn btn-small" href="{{ url_for('shipments.courier_panel') }}">Rotamı Aç</a>
+        {% elif g.user['role'] == 'admin' %}
+            <a class="btn btn-small" href="{{ url_for('admin.dashboard') }}">Yönetim Paneli</a>
+        {% endif %}
+    </div>
     {% if shipments %}
         <div class="table-wrap">
             <table>
@@ -31,6 +40,7 @@
                         <th>Durum</th>
                         <th>Ücret</th>
                         <th>Tarih</th>
+                        <th></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -45,6 +55,16 @@
                             </td>
                             <td>{{ '%.2f'|format(shipment['price']) }} TL</td>
                             <td>{{ shipment['created_at'] }}</td>
+                            <td class="row-actions">
+                                <a href="{{ url_for('shipments.detail', shipment_id=shipment['id']) }}">Canlı Takip</a>
+                                {% if g.user['role'] == 'customer' and shipment['status'] == 'Hazırlanıyor' %}
+                                    <form method="post"
+                                          action="{{ url_for('shipments.cancel', shipment_id=shipment['id']) }}"
+                                          onsubmit="return confirm('Gönderi iptal edilsin mi?');">
+                                        <button type="submit" class="link-button danger">İptal Et</button>
+                                    </form>
+                                {% endif %}
+                            </td>
                         </tr>
                     {% endfor %}
                 </tbody>

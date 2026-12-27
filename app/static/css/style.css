@@ -310,6 +310,29 @@ th {
     font-size: 0.9rem;
 }
 
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.section-header h2 {
+    margin: 0;
+}
+
+.row-actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    white-space: nowrap;
+}
+
+.link-button.danger {
+    color: var(--error);
+}
+
 /* Takip sayfası */
 .track-header {
     display: flex;
