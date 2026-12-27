@@ -330,6 +330,36 @@ th {
     margin-bottom: 16px;
 }
 
+/* Kurye rotası */
+.courier-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+.route-list {
+    margin: 16px 0 0;
+    padding-left: 22px;
+}
+
+.route-list li {
+    padding: 4px 0;
+}
+
+.stop-icon {
+    background: var(--primary);
+    color: #fff;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 22px;
+    text-align: center;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
 /* Yönetim paneli */
 .admin-links {
     display: flex;

@@ -145,6 +145,16 @@ def detail(shipment_id):
     return render_template("shipment_live.html", shipment=shipment)
 
 
+@bp.route("/courier")
+@role_required("courier")
+def courier_panel():
+    shipments = get_db().execute(
+        SHIPMENT_WITH_COURIER + " WHERE s.courier_id = ? AND s.status IN (?, ?) ORDER BY s.id",
+        (g.user["id"], services.STATUS_PREPARING, services.STATUS_IN_TRANSIT),
+    ).fetchall()
+    return render_template("courier.html", shipments=shipments)
+
+
 @bp.route("/shipments/<int:shipment_id>/cancel", methods=("POST",))
 @role_required("customer")
 def cancel(shipment_id):
@@ -182,7 +192,7 @@ def advance(shipment_id):
         )
         db.commit()
         flash(f"{shipment['tracking_no']} durumu: {new_status}", "success")
-    return redirect(url_for("index"))
+    return redirect(url_for("shipments.courier_panel"))
 
 
 @bp.route("/shipments/<int:shipment_id>/assign", methods=("POST",))
