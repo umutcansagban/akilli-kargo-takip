@@ -13,6 +13,12 @@ bp = Blueprint("admin", __name__, url_prefix="/admin")
 STAFF_ROLES = {"courier": "Kurye", "admin": "Yönetici"}
 MIN_PASSWORD_LENGTH = 6
 
+TARIFF_FIELDS = {
+    "base_fee": "Açılış ücreti",
+    "per_kg": "Kg başına ücret",
+    "per_km": "Km başına ücret",
+}
+
 STATUSES = (
     services.STATUS_PREPARING,
     services.STATUS_IN_TRANSIT,
@@ -84,3 +90,36 @@ def staff():
         " ORDER BY role, username"
     ).fetchall()
     return render_template("admin/staff.html", members=members, roles=STAFF_ROLES)
+
+
+@bp.route("/tariff", methods=("GET", "POST"))
+@role_required("admin")
+def tariff():
+    db = get_db()
+    if request.method == "POST":
+        values = {}
+        error = None
+        for field, label in TARIFF_FIELDS.items():
+            try:
+                values[field] = round(float(request.form.get(field, "")), 2)
+            except ValueError:
+                error = f"{label} sayısal olmalıdır."
+                break
+            if not 0 <= values[field] <= 10000:
+                error = f"{label} 0 ile 10000 TL arasında olmalıdır."
+                break
+
+        if error is None:
+            db.execute(
+                "UPDATE tariff SET base_fee = ?, per_kg = ?, per_km = ? WHERE id = 1",
+                (values["base_fee"], values["per_kg"], values["per_km"]),
+            )
+            db.commit()
+            flash("Ücret tarifesi güncellendi. Yeni gönderilerde geçerli olacak.", "success")
+            return redirect(url_for("admin.tariff"))
+
+        flash(error, "error")
+
+    return render_template(
+        "admin/tariff.html", tariff=services.get_tariff(db), fields=TARIFF_FIELDS
+    )
