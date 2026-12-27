@@ -323,6 +323,13 @@ th {
     margin-bottom: 4px;
 }
 
+.live-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    margin-bottom: 16px;
+}
+
 /* Yönetim paneli */
 .admin-links {
     display: flex;
