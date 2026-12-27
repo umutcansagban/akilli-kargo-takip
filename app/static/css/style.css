@@ -310,6 +310,79 @@ th {
     font-size: 0.9rem;
 }
 
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.section-header h2 {
+    margin: 0;
+}
+
+.row-actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    white-space: nowrap;
+}
+
+.link-button.danger {
+    color: var(--error);
+}
+
+/* Takip sayfası */
+.track-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.track-header h1 {
+    margin-bottom: 4px;
+}
+
+.live-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    margin-bottom: 16px;
+}
+
+/* Kurye rotası */
+.courier-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+.route-list {
+    margin: 16px 0 0;
+    padding-left: 22px;
+}
+
+.route-list li {
+    padding: 4px 0;
+}
+
+.stop-icon {
+    background: var(--primary);
+    color: #fff;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 22px;
+    text-align: center;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
 /* Yönetim paneli */
 .admin-links {
     display: flex;

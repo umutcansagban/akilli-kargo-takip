@@ -1,21 +1,38 @@
 {% extends "base.html" %}
 
+{% set status_classes = {
+    "Hazırlanıyor": "hazirlaniyor",
+    "Dağıtımda": "dagitimda",
+    "Teslim Edildi": "teslim-edildi",
+    "İptal Edildi": "iptal-edildi",
+} %}
+
 {% block title %}{{ shipment['tracking_no'] }} · Akıllı Kargo Takip{% endblock %}
 
 {% block content %}
 <section class="card">
-    <h1>{{ shipment['tracking_no'] }}</h1>
-    <p>
-        Durum: <strong>{{ shipment['status'] }}</strong>
-    </p>
-    <p class="muted">Oluşturulma: {{ shipment['created_at'] }}</p>
+    <div class="track-header">
+        <div>
+            <h1>{{ shipment['tracking_no'] }}</h1>
+            <p class="muted">Oluşturulma: {{ shipment['created_at'] }}</p>
+        </div>
+        <span class="status status-{{ status_classes.get(shipment['status'], 'iptal-edildi') }}">
+            {{ shipment['status'] }}
+        </span>
+    </div>
+
     {% if location %}
-        <p>
-            Son konum ({{ location['label'] }}):
-            {{ '%.5f'|format(location['lat']) }}, {{ '%.5f'|format(location['lng']) }}
-        </p>
+        <p>Son konum: <strong>{{ location['label'] }}</strong></p>
+        <div id="track-map" class="map"
+             data-lat="{{ location['lat'] }}"
+             data-lng="{{ location['lng'] }}"
+             data-label="{{ location['label'] }}"></div>
     {% else %}
         <p class="muted">Bu gönderi iptal edildi.</p>
     {% endif %}
 </section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/track_map.js') }}"></script>
 {% endblock %}

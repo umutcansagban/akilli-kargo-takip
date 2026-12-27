@@ -24,6 +24,8 @@
                 {% if g.user %}
                     {% if g.user['role'] == 'customer' %}
                         <a href="{{ url_for('shipments.create') }}">Kargo Oluştur</a>
+                    {% elif g.user['role'] == 'courier' %}
+                        <a href="{{ url_for('shipments.courier_panel') }}">Rotam</a>
                     {% elif g.user['role'] == 'admin' %}
                         <a href="{{ url_for('admin.dashboard') }}">Yönetim</a>
                     {% endif %}

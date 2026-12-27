@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Teslimat Rotam · Akıllı Kargo Takip{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h1>Teslimat Rotam</h1>
+    <p class="muted">
+        Dağıtımdaki gönderiler bulunduğun konuma göre en yakından başlayarak sıralanır.
+        Konumunu güncellemek için haritaya tıkla ya da cihaz konumunu kullan.
+    </p>
+
+    <div class="courier-toolbar">
+        <button type="button" id="use-location" class="btn btn-small">Cihaz Konumumu Kullan</button>
+        <span id="location-status" class="muted"></span>
+    </div>
+
+    <div id="courier-map" class="map"
+         data-route-url="{{ url_for('shipments.courier_route') }}"
+         data-location-url="{{ url_for('shipments.update_location') }}"></div>
+    <ol id="route-list" class="route-list"></ol>
+</section>
+
+<section class="card">
+    <h2>Atanan Gönderiler</h2>
+    {% if shipments %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Takip No</th>
+                        <th>Alıcı</th>
+                        <th>Adres</th>
+                        <th>Durum</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for shipment in shipments %}
+                        <tr>
+                            <td>{{ shipment['tracking_no'] }}</td>
+                            <td>{{ shipment['receiver_name'] }}</td>
+                            <td>{{ shipment['delivery_address'] }}</td>
+                            <td>{{ shipment['status'] }}</td>
+                            <td>
+                                <form method="post"
+                                      action="{{ url_for('shipments.advance', shipment_id=shipment['id']) }}">
+                                    <button type="submit" class="btn btn-small">
+                                        {{ 'Dağıtıma Çıkar' if shipment['status'] == 'Hazırlanıyor' else 'Teslim Edildi' }}
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="muted">Sana atanmış aktif gönderi yok.</p>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/courier_map.js') }}"></script>
+{% endblock %}

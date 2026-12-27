@@ -25,6 +25,13 @@ def get_shipment(shipment_id):
     return shipment
 
 
+def check_access(shipment):
+    user = g.user
+    if (user["role"] == "customer" and shipment["customer_id"] != user["id"]) or \
+            (user["role"] == "courier" and shipment["courier_id"] != user["id"]):
+        abort(403)
+
+
 def list_shipments_for(user):
     db = get_db()
     if user["role"] == "customer":
@@ -130,6 +137,24 @@ def create():
     return render_template("create_shipment.html", form={})
 
 
+@bp.route("/shipments/<int:shipment_id>")
+@role_required("customer", "courier", "admin")
+def detail(shipment_id):
+    shipment = get_shipment(shipment_id)
+    check_access(shipment)
+    return render_template("shipment_live.html", shipment=shipment)
+
+
+@bp.route("/courier")
+@role_required("courier")
+def courier_panel():
+    shipments = get_db().execute(
+        SHIPMENT_WITH_COURIER + " WHERE s.courier_id = ? AND s.status IN (?, ?) ORDER BY s.id",
+        (g.user["id"], services.STATUS_PREPARING, services.STATUS_IN_TRANSIT),
+    ).fetchall()
+    return render_template("courier.html", shipments=shipments)
+
+
 @bp.route("/shipments/<int:shipment_id>/cancel", methods=("POST",))
 @role_required("customer")
 def cancel(shipment_id):
@@ -167,7 +192,7 @@ def advance(shipment_id):
         )
         db.commit()
         flash(f"{shipment['tracking_no']} durumu: {new_status}", "success")
-    return redirect(url_for("index"))
+    return redirect(url_for("shipments.courier_panel"))
 
 
 @bp.route("/shipments/<int:shipment_id>/assign", methods=("POST",))
@@ -231,10 +256,7 @@ def track_api(tracking_no):
 @role_required("customer", "courier", "admin")
 def live_api(shipment_id):
     shipment = get_shipment(shipment_id)
-    user = g.user
-    if (user["role"] == "customer" and shipment["customer_id"] != user["id"]) or \
-            (user["role"] == "courier" and shipment["courier_id"] != user["id"]):
-        abort(403)
+    check_access(shipment)
 
     courier = None
     if shipment["courier_id"] is not None and shipment["courier_lat"] is not None:
