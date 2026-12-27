@@ -310,6 +310,19 @@ th {
     font-size: 0.9rem;
 }
 
+/* Takip sayfası */
+.track-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.track-header h1 {
+    margin-bottom: 4px;
+}
+
 /* Yönetim paneli */
 .admin-links {
     display: flex;
