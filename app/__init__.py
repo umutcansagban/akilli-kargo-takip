@@ -25,6 +25,9 @@ def create_app(test_config=None):
     from app import shipments
     app.register_blueprint(shipments.bp)
 
+    from app import admin
+    app.register_blueprint(admin.bp)
+
     @app.route("/")
     def index():
         items = shipments.list_shipments_for(g.user) if g.user else []

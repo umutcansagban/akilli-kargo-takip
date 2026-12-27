@@ -24,6 +24,8 @@
                 {% if g.user %}
                     {% if g.user['role'] == 'customer' %}
                         <a href="{{ url_for('shipments.create') }}">Kargo Oluştur</a>
+                    {% elif g.user['role'] == 'admin' %}
+                        <a href="{{ url_for('admin.dashboard') }}">Yönetim</a>
                     {% endif %}
                     <span class="role-badge">{{ g.user['username'] }} · {{ role_names[g.user['role']] }}</span>
                     <form action="{{ url_for('auth.logout') }}" method="post">

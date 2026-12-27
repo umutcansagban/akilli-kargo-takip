@@ -152,6 +152,7 @@ label {
 input[type="text"],
 input[type="password"],
 input[type="number"],
+select,
 textarea {
     width: 100%;
     padding: 10px 12px;
@@ -306,6 +307,52 @@ th {
     flex-basis: 100%;
     margin: 0;
     color: var(--error);
+    font-size: 0.9rem;
+}
+
+/* Yönetim paneli */
+.admin-links {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+}
+
+.stat {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+}
+
+.stat strong {
+    display: block;
+    font-size: 1.6rem;
+}
+
+.form-card {
+    max-width: 520px;
+}
+
+.inline-form {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.inline-form select {
+    width: auto;
+    padding: 6px 8px;
+}
+
+.btn-small {
+    padding: 6px 12px;
     font-size: 0.9rem;
 }
 
