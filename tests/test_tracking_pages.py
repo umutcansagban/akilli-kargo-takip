@@ -1,32 +1,3 @@
-import pytest
-
-from app.db import get_db
-
-SHIPMENT_FORM = {
-    "sender_name": "Kerem Engür",
-    "receiver_name": "Umut Can Şağban",
-    "delivery_address": "Kadıköy, İstanbul",
-    "dest_lat": "40.9909",
-    "dest_lng": "29.0303",
-    "weight_kg": "2.5",
-}
-
-
-@pytest.fixture
-def shipment(client, auth, app):
-    auth.login()
-    client.post("/shipments/new", data=SHIPMENT_FORM)
-    auth.logout()
-    with app.app_context():
-        return dict(get_db().execute("SELECT * FROM shipments").fetchone())
-
-
-def assign_courier(client, auth, shipment_id):
-    auth.login("admin", "admin123")
-    client.post(f"/shipments/{shipment_id}/assign", data={"courier_id": 2})
-    auth.logout()
-
-
 def test_track_page_shows_map_for_guest(client, shipment):
     response = client.get(f"/track?tracking_no={shipment['tracking_no']}")
     html = response.get_data(as_text=True)
@@ -53,16 +24,16 @@ def test_live_page_hidden_from_unassigned_courier(client, auth, shipment):
     assert client.get(f"/shipments/{shipment['id']}").status_code == 403
 
 
-def test_courier_panel_lists_assigned_shipment(client, auth, shipment):
-    assign_courier(client, auth, shipment["id"])
+def test_courier_panel_lists_assigned_shipment(client, auth, shipment, assign_courier):
+    assign_courier(shipment["id"])
     auth.login("kurye1", "kurye123")
     html = client.get("/courier").get_data(as_text=True)
     assert shipment["tracking_no"] in html
     assert "Dağıtıma Çıkar" in html
 
 
-def test_courier_location_moves_live_marker(client, auth, shipment):
-    assign_courier(client, auth, shipment["id"])
+def test_courier_location_moves_live_marker(client, auth, shipment, assign_courier):
+    assign_courier(shipment["id"])
     auth.login("kurye1", "kurye123")
     client.post(f"/shipments/{shipment['id']}/advance")
     client.post("/api/courier/location", json={"lat": 41.0, "lng": 29.01})
