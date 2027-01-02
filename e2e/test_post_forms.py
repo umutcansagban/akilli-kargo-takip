@@ -10,6 +10,16 @@ def click_and_get_post(page, button, path):
     return info.value
 
 
+def assign_courier(page, login, shipment):
+    login("admin")
+    page.goto("/admin/")
+    page.get_by_label("Kurye", exact=True).select_option(label="kurye1")
+    return click_and_get_post(
+        page, page.get_by_role("button", name="Ata", exact=True),
+        f"/shipments/{shipment['id']}/assign",
+    )
+
+
 def test_login_and_logout(page, login):
     login("customer")
     expect(page.locator(".flash-success")).to_contain_text("Hoş geldin, musteri1")
@@ -75,3 +85,76 @@ def test_cancel_shipment(page, create_shipment, query):
     expect(page.locator(".flash-info")).to_contain_text("iptal edildi")
     saved = query("SELECT status FROM shipments WHERE id = ?", shipment["id"])
     assert saved["status"] == "İptal Edildi"
+
+
+def test_assign_and_deliver(page, login, create_shipment, query):
+    shipment = create_shipment()
+
+    assert assign_courier(page, login, shipment).status == 302
+    expect(page.locator(".flash-success")).to_contain_text("kurye1 kuryesine atandı")
+
+    login("courier")
+    page.goto("/courier")
+    advance_path = f"/shipments/{shipment['id']}/advance"
+
+    click_and_get_post(page, page.get_by_role("button", name="Dağıtıma Çıkar"), advance_path)
+    expect(page.locator(".flash-success")).to_contain_text("Dağıtımda")
+
+    click_and_get_post(page, page.get_by_role("button", name="Teslim Edildi"), advance_path)
+    expect(page.locator(".flash-success")).to_contain_text("Teslim Edildi")
+
+    saved = query("SELECT status FROM shipments WHERE id = ?", shipment["id"])
+    assert saved["status"] == "Teslim Edildi"
+
+
+def test_courier_location_update(page, login, query):
+    login("courier")
+    page.goto("/courier")
+    expect(page.locator("#route-list")).to_contain_text("Dağıtımda gönderi yok.")
+
+    with page.expect_response("**/api/courier/location") as info:
+        page.locator("#courier-map").click(position={"x": 120, "y": 120})
+
+    assert info.value.status == 200
+    sent = info.value.json()
+    expect(page.locator("#location-status")).to_contain_text("Konum güncellendi")
+    saved = query("SELECT current_lat, current_lng FROM users WHERE username = 'kurye1'")
+    assert saved == {"current_lat": sent["lat"], "current_lng": sent["lng"]}
+
+
+def test_add_courier_account(page, login, query):
+    login("admin")
+    page.goto("/admin/staff")
+    page.get_by_label("Kullanıcı Adı").fill("kurye2")
+    page.get_by_label("Şifre").fill("kurye456")
+    page.get_by_label("Rol").select_option("courier")
+    response = click_and_get_post(
+        page, page.get_by_role("button", name="Hesap Oluştur"), "/admin/staff"
+    )
+
+    assert response.status == 302
+    expect(page.get_by_role("cell", name="kurye2")).to_be_visible()
+    assert query("SELECT role FROM users WHERE username = 'kurye2'")["role"] == "courier"
+
+
+def test_update_tariff(page, login, query):
+    login("admin")
+    page.goto("/admin/tariff")
+    page.get_by_label("Açılış ücreti (TL)").fill("75")
+    response = click_and_get_post(
+        page, page.get_by_role("button", name="Kaydet"), "/admin/tariff"
+    )
+
+    assert response.status == 302
+    expect(page.get_by_label("Açılış ücreti (TL)")).to_have_value("75.00")
+    assert query("SELECT base_fee FROM tariff")["base_fee"] == 75
+
+
+def test_customer_cannot_post_to_admin(page, login, query):
+    login("customer")
+    response = page.request.post("/admin/tariff", form={
+        "base_fee": "1", "per_kg": "1", "per_km": "1",
+    })
+
+    assert response.status == 403
+    assert query("SELECT base_fee FROM tariff")["base_fee"] == 50
