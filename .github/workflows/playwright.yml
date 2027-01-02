@@ -1,0 +1,33 @@
+name: Playwright
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Bağımlılıkları kur
+        run: pip install -r requirements-e2e.txt
+      - name: Tarayıcıyı kur
+        run: playwright install --with-deps chromium
+      - name: Playwright testleri
+        run: pytest e2e --no-cov --tracing retain-on-failure --screenshot only-on-failure
+      - name: Hata çıktılarını yükle
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-sonuclari
+          path: test-results/
