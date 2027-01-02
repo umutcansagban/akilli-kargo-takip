@@ -12,3 +12,4 @@ env/
 htmlcov/
 .vscode/
 .idea/
+test-results/
