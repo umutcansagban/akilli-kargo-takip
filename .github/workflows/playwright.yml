@@ -27,7 +27,7 @@ jobs:
         run: pytest e2e --no-cov --tracing retain-on-failure --screenshot only-on-failure
       - name: Hata çıktılarını yükle
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-sonuclari
           path: test-results/
